@@ -231,6 +231,11 @@ private:
         if (vm_ == nullptr) {
             return false;
         }
+        HILOG_ERROR("HOA-DEBUG: ArkJsRuntime::Initialize checking OHOS_HAP_MODE env var: %{public}s", getenv("OHOS_HAP_MODE") != nullptr ? "SET" : "NOT SET");
+        if (getenv("OHOS_HAP_MODE") != nullptr) {
+            panda::JSNApi::SetOhosHapMode(vm_, true);
+            HILOG_ERROR("HOA-DEBUG: SetOhosHapMode(vm_, true) called");
+        }
         env_ =  reinterpret_cast<napi_env>(new ArkNativeEngine(vm_, static_cast<JsRuntime*>(this)));
         
 #ifdef ANDROID_PLATFORM

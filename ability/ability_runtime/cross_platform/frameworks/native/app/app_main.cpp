@@ -840,7 +840,7 @@ void AppMain::HandlePreloadModule(const std::string& moduleName, const std::stri
     }
 
     if (PreloadManager::GetInstance() != nullptr) {
-        abilityInfo->hapPath = "arkui-x/" + abilityInfo->moduleName + "/";
+        abilityInfo->hapPath = "hap/" + abilityInfo->moduleName + "/";
         PreloadManager::GetInstance()->PreloadModule(application_->GetRuntime(), abilityInfo);
     } else {
         HILOG_ERROR("PreloadManager::GetInstance() is nullptr");

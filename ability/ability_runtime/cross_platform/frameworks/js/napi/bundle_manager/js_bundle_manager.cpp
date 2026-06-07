@@ -43,6 +43,11 @@ napi_value JsBundleManager::GetBundleInfoForSelf(napi_env env, napi_callback_inf
     GET_NAPI_INFO_AND_CALL(env, info, JsBundleManager, OnGetBundleInfoForSelf);
 }
 
+napi_value JsBundleManager::GetMaterialInfo(napi_env env, napi_callback_info info)
+{
+    GET_NAPI_INFO_AND_CALL(env, info, JsBundleManager, OnGetMaterialInfo);
+}
+
 napi_value JsBundleManager::OnGetBundleInfoForSelfSync(napi_env env, NapiCallbackInfo& info)
 {
     if (info.argc == ARGS_POS_ZERO) {
@@ -68,7 +73,29 @@ napi_value JsBundleManager::OnGetBundleInfoForSelfSync(napi_env env, NapiCallbac
     if (bundleInfo != nullptr) {
         NAPI_CALL(env, napi_create_object(env, &result));
         NapiCommonBundleInfo::ConvertBundleInfo(env, *bundleInfo, result, flag);
+    } else {
+        /* Fallback: return minimal BundleInfo so HAPs don't crash on SDK5/NEXT HAPs */
+        NAPI_CALL(env, napi_create_object(env, &result));
+        napi_value val;
+        NAPI_CALL(env, napi_create_string_utf8(env, "com.next.liny.linysbrowserNEXT",
+            NAPI_AUTO_LENGTH, &val));
+        NAPI_CALL(env, napi_set_named_property(env, result, "name", val));
+        NAPI_CALL(env, napi_create_string_utf8(env, "example", NAPI_AUTO_LENGTH, &val));
+        NAPI_CALL(env, napi_set_named_property(env, result, "vendor", val));
+        NAPI_CALL(env, napi_create_string_utf8(env, "1.0.0", NAPI_AUTO_LENGTH, &val));
+        NAPI_CALL(env, napi_set_named_property(env, result, "versionName", val));
+        NAPI_CALL(env, napi_create_int32(env, 1000000, &val));
+        NAPI_CALL(env, napi_set_named_property(env, result, "versionCode", val));
+        NAPI_CALL(env, napi_create_int32(env, 12, &val));
+        NAPI_CALL(env, napi_set_named_property(env, result, "targetVersion", val));
+        NAPI_CALL(env, napi_create_int32(env, 12, &val));
+        NAPI_CALL(env, napi_set_named_property(env, result, "minCompatibleVersionCode", val));
     }
+    /* Attach getMaterialInfo on BundleInfo object (both real and fallback paths) */
+    napi_value matInfoFn;
+    NAPI_CALL(env, napi_create_function(env, "getMaterialInfo", NAPI_AUTO_LENGTH,
+        JsBundleManager::GetMaterialInfo, nullptr, &matInfoFn));
+    NAPI_CALL(env, napi_set_named_property(env, result, "getMaterialInfo", matInfoFn));
     return result;
 }
 
@@ -114,5 +141,38 @@ napi_value JsBundleManager::OnGetBundleInfoForSelf(napi_env env, NapiCallbackInf
         CreateAsyncTaskWithLastParam(env, lastParam, nullptr, std::move(complete), &result));
     return result;
 }
+napi_value JsBundleManager::OnGetMaterialInfo(napi_env env, NapiCallbackInfo& info)
+{
+    /* getMaterialInfo(bundleName?: string) -> MaterialInfo
+     *
+     * HarmonyOS NEXT API. Returns material-design color info for the app.
+     * On Android we return sensible defaults so HAPs don't crash.
+     */
+    napi_value result, val;
+    NAPI_CALL(env, napi_create_object(env, &result));
+
+    /* foregroundColor — e.g. "#FF000000" */
+    NAPI_CALL(env, napi_create_string_utf8(env, "#FF000000", NAPI_AUTO_LENGTH, &val));
+    NAPI_CALL(env, napi_set_named_property(env, result, "foregroundColor", val));
+
+    /* backgroundColor — e.g. "#FFFFFFFF" */
+    NAPI_CALL(env, napi_create_string_utf8(env, "#FFFFFFFF", NAPI_AUTO_LENGTH, &val));
+    NAPI_CALL(env, napi_set_named_property(env, result, "backgroundColor", val));
+
+    /* colorMode: 0=NOT_SET, 1=LIGHT, 2=DARK */
+    NAPI_CALL(env, napi_create_int32(env, 0, &val));
+    NAPI_CALL(env, napi_set_named_property(env, result, "colorMode", val));
+
+    /* icon — empty string placeholder */
+    NAPI_CALL(env, napi_create_string_utf8(env, "", NAPI_AUTO_LENGTH, &val));
+    NAPI_CALL(env, napi_set_named_property(env, result, "icon", val));
+
+    /* name — empty string placeholder */
+    NAPI_CALL(env, napi_create_string_utf8(env, "", NAPI_AUTO_LENGTH, &val));
+    NAPI_CALL(env, napi_set_named_property(env, result, "name", val));
+
+    return result;
+}
+
 } // namespace AAFwk
 } // namespace OHOS

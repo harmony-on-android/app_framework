@@ -28,10 +28,12 @@ public:
     static void Finalizer(napi_env env, void* data, void* hint);
     static napi_value GetBundleInfoForSelfSync(napi_env env, napi_callback_info info);
     static napi_value GetBundleInfoForSelf(napi_env env, napi_callback_info info);
+    static napi_value GetMaterialInfo(napi_env env, napi_callback_info info);
 
 private:
     napi_value OnGetBundleInfoForSelfSync(napi_env env, AbilityRuntime::NapiCallbackInfo& info);
     napi_value OnGetBundleInfoForSelf(napi_env env, AbilityRuntime::NapiCallbackInfo& info);
+    napi_value OnGetMaterialInfo(napi_env env, AbilityRuntime::NapiCallbackInfo& info);
 }; // JsBundleManager
 } // namespace AAFwk
 } // namespace OHOS

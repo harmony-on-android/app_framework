@@ -97,6 +97,8 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
         env, exports, "getBundleInfoForSelfSync", moduleName, JsBundleManager::GetBundleInfoForSelfSync);
     AbilityRuntime::BindNativeFunction(
         env, exports, "getBundleInfoForSelf", moduleName, JsBundleManager::GetBundleInfoForSelf);
+    AbilityRuntime::BindNativeFunction(
+        env, exports, "getMaterialInfo", moduleName, JsBundleManager::GetMaterialInfo);
 
     napi_status status = napi_define_properties(env, exports, sizeof(exportObjs) / sizeof(exportObjs[0]), exportObjs);
     NAPI_ASSERT(env, status == napi_ok, "failed to define properties for exports");

@@ -65,6 +65,10 @@ class WindowStage {
     disableWindowDecor() {
       return this.__windowStage__.disableWindowDecor();
     }
+
+    setWindowRectAutoSave(enable) {
+      return this.__windowStage__.setWindowRectAutoSave(enable);
+    }
 }
   
 export default WindowStage;

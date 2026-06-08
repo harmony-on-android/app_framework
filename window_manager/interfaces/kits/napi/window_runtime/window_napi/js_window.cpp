@@ -187,6 +187,24 @@ napi_value JsWindow::SetWindowFocusable(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnSetWindowFocusable(env, info) : nullptr;
 }
 
+napi_value JsWindow::SetImmersiveModeEnabledState(napi_env env, napi_callback_info info)
+{
+    WLOGD("SetImmersiveModeEnabledState (stub)");
+    // ArkUI-X stub: not supported on Android, no-op
+    napi_value result = nullptr;
+    napi_get_undefined(env, &result);
+    return result;
+}
+
+napi_value JsWindow::SetWindowDecorVisible(napi_env env, napi_callback_info info)
+{
+    WLOGD("SetWindowDecorVisible (stub)");
+    // ArkUI-X stub: not supported on Android, no-op
+    napi_value result = nullptr;
+    napi_get_undefined(env, &result);
+    return result;
+}
+
 napi_value JsWindow::OnShowWindow(napi_env env, napi_callback_info info)
 {
     WLOGD("JsWindow::OnShowWindow : Start...");
@@ -1372,6 +1390,8 @@ static const napi_property_descriptor g_props[] = {
     DECLARE_NAPI_FUNCTION("getWindowAvoidArea", JsWindow::GetWindowAvoidAreaSync),
     DECLARE_NAPI_FUNCTION("setWindowFocusable", JsWindow::SetWindowFocusable),
     DECLARE_NAPI_FUNCTION("setWindowSystemBarProperties", JsWindow::SetWindowSystemBarProperties),
+    DECLARE_NAPI_FUNCTION("setImmersiveModeEnabledState", JsWindow::SetImmersiveModeEnabledState),
+    DECLARE_NAPI_FUNCTION("setWindowDecorVisible", JsWindow::SetWindowDecorVisible),
 };
 
 napi_value CreateJsWindowObject(napi_env env, std::shared_ptr<Rosen::Window>& window)

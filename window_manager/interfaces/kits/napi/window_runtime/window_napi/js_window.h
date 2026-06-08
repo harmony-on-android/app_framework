@@ -57,6 +57,8 @@ public:
     static napi_value GetWindowAvoidAreaSync(napi_env env, napi_callback_info info);
     static napi_value SetWindowFocusable(napi_env env, napi_callback_info info);
     static napi_value SetWindowSystemBarProperties(napi_env env, napi_callback_info info);
+    static napi_value SetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
+    static napi_value SetWindowDecorVisible(napi_env env, napi_callback_info info);
 
 private:
     napi_value OnShowWindow(napi_env env, napi_callback_info info);

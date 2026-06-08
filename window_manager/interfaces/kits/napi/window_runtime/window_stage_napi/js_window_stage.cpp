@@ -370,6 +370,19 @@ void JsWindowStage::Finalizer(napi_env env, void* data, void* hint)
     std::unique_ptr<JsWindowStage>(static_cast<JsWindowStage*>(data));
 }
 
+napi_value JsWindowStage::SetWindowRectAutoSave(napi_env env, napi_callback_info info)
+{
+    WLOGD("SetWindowRectAutoSave (stub)");
+    // ArkUI-X stub: not supported on Android, returns resolved Promise
+    napi_value result = nullptr;
+    auto complete = [](napi_env env, NapiAsyncTask& task, int32_t status) {
+        task.Resolve(env, CreateUndefined(env));
+    };
+    NapiAsyncTask::Schedule("JsWindowStage::SetWindowRectAutoSave", env,
+        CreateAsyncTaskWithLastParam(env, nullptr, nullptr, std::move(complete), &result));
+    return result;
+}
+
 napi_value CreateJsWindowStage(napi_env env, std::shared_ptr<Rosen::WindowStage> WindowStage)
 {
     WLOGD("CreateJsWindowStage");
@@ -380,6 +393,7 @@ napi_value CreateJsWindowStage(napi_env env, std::shared_ptr<Rosen::WindowStage>
         DECLARE_NAPI_FUNCTION("getMainWindowSync", JsWindowStage::GetMainWindowSync),
         DECLARE_NAPI_FUNCTION("createSubWindow", JsWindowStage::CreateSubWindow),
         DECLARE_NAPI_FUNCTION("getSubWindow", JsWindowStage::GetSubWindow),
+        DECLARE_NAPI_FUNCTION("setWindowRectAutoSave", JsWindowStage::SetWindowRectAutoSave),
         DECLARE_NAPI_FUNCTION("on", JsWindowStage::On),
         DECLARE_NAPI_FUNCTION("off", JsWindowStage::Off)
     };

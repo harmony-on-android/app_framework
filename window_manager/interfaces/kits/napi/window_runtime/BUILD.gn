@@ -56,6 +56,7 @@ template("window_manager_napi") {
       include_dirs += [
         "//foundation/graphic/graphic_surface/interfaces/inner_api/surface",
       ]
+      defines += [ "ARKUI_X_PLATFORM" ]
     }
 
     if (current_os == "android") {
@@ -64,6 +65,7 @@ template("window_manager_napi") {
     } else if (current_os == "ios") {
       defines += [ "IOS_PLATFORM" ]
       include_dirs += [ "//foundation/arkui/ace_engine/adapter/ios/entrance" ]
+      defines += [ "ARKUI_X_PLATFORM" ]
     }
 
     sources = [

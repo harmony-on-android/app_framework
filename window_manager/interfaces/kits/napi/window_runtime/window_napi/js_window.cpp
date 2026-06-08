@@ -205,6 +205,15 @@ napi_value JsWindow::SetWindowDecorVisible(napi_env env, napi_callback_info info
     return result;
 }
 
+napi_value JsWindow::SetWindowDecorHeight(napi_env env, napi_callback_info info)
+{
+    WLOGD("SetWindowDecorHeight (stub)");
+    // ArkUI-X stub: not supported on Android, no-op
+    napi_value result = nullptr;
+    napi_get_undefined(env, &result);
+    return result;
+}
+
 napi_value JsWindow::OnShowWindow(napi_env env, napi_callback_info info)
 {
     WLOGD("JsWindow::OnShowWindow : Start...");
@@ -1392,6 +1401,7 @@ static const napi_property_descriptor g_props[] = {
     DECLARE_NAPI_FUNCTION("setWindowSystemBarProperties", JsWindow::SetWindowSystemBarProperties),
     DECLARE_NAPI_FUNCTION("setImmersiveModeEnabledState", JsWindow::SetImmersiveModeEnabledState),
     DECLARE_NAPI_FUNCTION("setWindowDecorVisible", JsWindow::SetWindowDecorVisible),
+    DECLARE_NAPI_FUNCTION("setWindowDecorHeight", JsWindow::SetWindowDecorHeight),
 };
 
 napi_value CreateJsWindowObject(napi_env env, std::shared_ptr<Rosen::Window>& window)

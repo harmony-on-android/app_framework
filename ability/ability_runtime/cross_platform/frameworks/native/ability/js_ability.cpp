@@ -74,6 +74,15 @@ void JsAbility::Init(const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo
     }
 
     Ability::Init(abilityInfo);
+
+    // HOA: set up environment variables BEFORE LoadModule because preferences
+    // (used by static initializers in the ability module) calls getenv().
+    auto abilityContext = GetAbilityContext();
+    if (abilityContext != nullptr) {
+        setenv("HOA_FILES_DIR", abilityContext->GetFilesDir().c_str(), 1);
+        setenv("HOA_PREFERENCES_DIR", abilityContext->GetPreferencesDir().c_str(), 1);
+    }
+
     std::string moduleName(abilityInfo->moduleName);
     moduleName_ = moduleName;
     HILOG_INFO("moduleName: %{public}s abilityName: %{public}s", moduleName.c_str(), abilityInfo->name.c_str());
@@ -94,9 +103,9 @@ void JsAbility::Init(const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo
         modulePath.erase(modulePath.rfind("."));
         modulePath.append(".abc");
     }
-    jsAbilityObj_ = jsRuntime_.LoadModule(moduleName, modulePath, abilityBuffer, 
+    jsAbilityObj_ = jsRuntime_.LoadModule(moduleName, modulePath, abilityBuffer,
     abilityInfo->srcEntrance, abilityInfo->compileMode == AppExecFwk::CompileMode::ES_MODULE);
-        
+
     if (jsAbilityObj_ == nullptr) {
         HILOG_ERROR("Failed to get Ability object");
         return;
@@ -108,7 +117,9 @@ void JsAbility::Init(const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo
         return;
     }
 
-    auto abilityContext = GetAbilityContext();
+    if (abilityContext == nullptr) {
+        abilityContext = GetAbilityContext();
+    }
     if (abilityContext == nullptr) {
         HILOG_ERROR("abilityContext is nullptr");
         return;

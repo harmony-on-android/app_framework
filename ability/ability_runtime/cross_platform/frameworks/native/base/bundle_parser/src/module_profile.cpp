@@ -1031,7 +1031,15 @@ ErrCode ModuleProfile::TransformTo(const std::vector<uint8_t>& buf, InnerBundleI
     std::string fullModuleName {""};
     if (SplicingModuleName(moduleJson, fullModuleName)) {
         moduleJson.module.name = fullModuleName;
-        moduleJson.module.packageName = fullModuleName;
+        // Only fall back to fullModuleName if module.json has no packageName.
+        // HAP's module.json may specify a short packageName (e.g. "shining")
+        // that differs from fullModuleName (e.g. "com.qiuhaotc.sunshine.entry").
+        // ABC record lookups use &pkgname/src/main/ets/...& format where
+        // pkgname must match pkgContextInfo.json, so the short name must be
+        // preserved when present.
+        if (moduleJson.module.packageName.empty()) {
+            moduleJson.module.packageName = fullModuleName;
+        }
     }
     if (Profile::parseResult != ERR_OK) {
         HILOG_ERROR("parseResult is %{public}d", Profile::parseResult);

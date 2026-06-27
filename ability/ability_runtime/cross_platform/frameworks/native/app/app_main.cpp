@@ -219,7 +219,28 @@ bool AppMain::CreateRuntime(const std::string& bundleName, bool isBundle)
             }
             buffer.push_back('\0');
             options.pkgContextInfoJsonBufferMap[moduleName] = buffer;
+            // module.json's packageName may differ from the directory name
+            // (e.g. packageName="shining" vs directory "entry" in sunshine.hap).
+            // ABC records use the pkgContextInfo.json key as the package prefix
+            // for &pkgname/src/main/ets/...& lookups.  The root cause is that
+            // module_profile.cpp used to overwrite packageName with fullModuleName
+            // ("com.qiuhaotc.sunshine.entry"), losing the real short name.
+            // That overwrite is now fixed, but we also parse pkgContextInfo here
+            // as defence-in-depth: skip @-prefixed npm deps, use the first
+            // matching real module key as the authoritative package name.
             options.packageNameList[moduleName] = hapModuleInfo.packageName;
+            nlohmann::json pkgJson = nlohmann::json::parse(buffer.data(), nullptr, false);
+            if (!pkgJson.is_discarded()) {
+                for (auto it = pkgJson.begin(); it != pkgJson.end(); ++it) {
+                    std::string pkgName = it.key();
+                    if (pkgName.empty() || pkgName[0] == '@') continue;
+                    auto item = it.value();
+                    if (item.is_object() && item.value("moduleName", "") == moduleName) {
+                        options.packageNameList[moduleName] = pkgName;
+                        break;
+                    }
+                }
+            }
         }
     }
 
